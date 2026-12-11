@@ -29,52 +29,58 @@ class PlayerCommands {
         RequestManager.getInstance().sendRequest(TradeRequest(sender, receiver), TradeRequest::class.java)
     }
 
-    @Command(value = "trade cancel")
+    @Command(value = "trade cancel <player>")
     @Permission("safetrade.cancel")
-    @CommandDescription("取消交易请求")
-    fun cancelTrade(sender: Player) {
-        val instance = RequestManager.getInstance()
-
-        val request: TradeRequest? = instance.getRequestBySenderName(sender.name, TradeRequest::class.java)
+    @CommandDescription("取消发往指定玩家的交易请求")
+    fun cancelTrade(sender: Player, @Argument("player") receiver: Player) {
+        val request = findOutgoingRequest(sender, receiver)
 
         if (request == null) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound))
             return
         }
 
-        instance.cancelRequest(request)
+        RequestManager.getInstance().cancelRequest(request)
     }
 
-    @Command(value = "trade accept")
+    @Command(value = "trade accept <player>")
     @Permission("safetrade.accept")
-    @CommandDescription("接受交易请求")
-    fun acceptTrade(receiver: Player) {
-        val instance = RequestManager.getInstance()
-
-        val request: TradeRequest? = instance.getRequestByReceiverName(receiver.name, TradeRequest::class.java)
+    @CommandDescription("接受指定玩家发来的交易请求")
+    fun acceptTrade(receiver: Player, @Argument("player") sender: Player) {
+        val request = findIncomingRequest(receiver, sender)
 
         if (request == null) {
             receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound))
             return
         }
 
-        instance.acceptRequest(request)
+        RequestManager.getInstance().acceptRequest(request)
     }
 
-    @Command(value = "trade deny")
+    @Command(value = "trade deny <player>")
     @Permission("safetrade.deny")
-    @CommandDescription("拒绝交易请求")
-    fun denyTrade(receiver: Player) {
-        val instance = RequestManager.getInstance()
-
-        val request: TradeRequest? = instance.getRequestByReceiverName(receiver.name, TradeRequest::class.java)
+    @CommandDescription("拒绝指定玩家发来的交易请求")
+    fun denyTrade(receiver: Player, @Argument("player") sender: Player) {
+        val request = findIncomingRequest(receiver, sender)
 
         if (request == null) {
             receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound))
             return
         }
 
-        instance.denyRequest(request)
+        RequestManager.getInstance().denyRequest(request)
+    }
+
+    private fun findIncomingRequest(receiver: Player, sender: Player): TradeRequest? {
+        if (receiver.name == sender.name) return null
+
+        return findOutgoingRequest(sender, receiver)
+    }
+
+    private fun findOutgoingRequest(sender: Player, receiver: Player): TradeRequest? {
+        return RequestManager.getInstance()
+            .getRequestsBySenderName(sender.name, TradeRequest::class.java)
+            .firstOrNull { it.getReceiver().name == receiver.name }
     }
 
     @Command(value = "trade ignore <player>")

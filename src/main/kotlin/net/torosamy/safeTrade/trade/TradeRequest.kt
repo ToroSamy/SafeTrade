@@ -14,6 +14,11 @@ class TradeRequest(sender: Player, receiver: Player) :
         private const val DEFAULT_CANCEL_SECOND = 60
     }
 
+    // RequestManager 默认以“类名:发送者”为 key，加入接收者后同一玩家可以同时向不同玩家发请求。
+    override fun getKey(): String {
+        return "${javaClass.name}:${sender.name}:${receiver.name}"
+    }
+
     override fun onTryToSendSame() {
         sender.sendMessage(MessageUtil.component(sender, text(ConfigUtil.langConfig.tradeRequestRepeat)))
     }
@@ -29,7 +34,8 @@ class TradeRequest(sender: Player, receiver: Player) :
         sender.sendMessage(SafeTrade.getComponent(sender,
             text(ConfigUtil.langConfig.tradeRequestSenderCancelMessage),
             text(ConfigUtil.langConfig.tradeRequestSenderCancelHover),
-            text(ConfigUtil.langConfig.tradeRequestSenderCancelCommand)))
+            text(ConfigUtil.langConfig.tradeRequestSenderCancelCommand)
+                .replace("%receiver_name%", receiver.name)))
 
         receiver.sendMessage(MessageUtil.component(receiver,
             text(ConfigUtil.langConfig.tradeRequestReceiverMessage)
@@ -39,12 +45,14 @@ class TradeRequest(sender: Player, receiver: Player) :
         receiver.sendMessage(SafeTrade.getComponent(receiver,
             text(ConfigUtil.langConfig.tradeRequestReceiverAcceptMessage),
             text(ConfigUtil.langConfig.tradeRequestReceiverAcceptHover),
-            text(ConfigUtil.langConfig.tradeRequestReceiverAcceptCommand)))
+            text(ConfigUtil.langConfig.tradeRequestReceiverAcceptCommand)
+                .replace("%sender_name%", sender.name)))
 
         receiver.sendMessage(SafeTrade.getComponent(receiver,
             text(ConfigUtil.langConfig.tradeRequestReceiverDenyMessage),
             text(ConfigUtil.langConfig.tradeRequestReceiverDenyHover),
-            text(ConfigUtil.langConfig.tradeRequestReceiverDenyCommand)))
+            text(ConfigUtil.langConfig.tradeRequestReceiverDenyCommand)
+                .replace("%sender_name%", sender.name)))
     }
 
     override fun onAccept() {
