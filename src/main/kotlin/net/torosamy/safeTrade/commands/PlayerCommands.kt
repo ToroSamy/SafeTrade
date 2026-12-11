@@ -16,78 +16,76 @@ class PlayerCommands {
     @Permission("safetrade.send")
     @CommandDescription("向玩家发起交易请求")
     fun sendTrade(sender: Player, @Argument("player") receiver: Player) {
-        if (sender.name == receiver.name) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError))
+        if (TradeAPI.isIgnored(sender.name, receiver.name)) {
+            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.tradeSelfIgnored))
             return
         }
 
-        if (TradeAPI.isIgnored(sender.name, receiver.name) || TradeAPI.isIgnored(receiver.name, sender.name)) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.denyByIgnore.replace("%player%", receiver.name)))
+        if (TradeAPI.isIgnored(receiver.name, sender.name)) {
+            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.tradeOtherIgnored))
             return
         }
 
-        RequestManager.getInstance().sendRequest(TradeRequest(sender, receiver), TradeRequest::class.java)
+        RequestManager.sendRequest(TradeRequest(sender, receiver))
     }
 
     @Command(value = "trade cancel <player>")
     @Permission("safetrade.cancel")
     @CommandDescription("取消发往指定玩家的交易请求")
     fun cancelTrade(sender: Player, @Argument("player") receiver: Player) {
-        val request = findOutgoingRequest(sender, receiver)
-
-        if (request == null) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound))
+        if (RequestManager.cancelRequest(receiver.name, sender.name, TradeRequest::class.java)) {
             return
         }
-
-        RequestManager.getInstance().cancelRequest(request)
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound));
     }
 
     @Command(value = "trade accept <player>")
     @Permission("safetrade.accept")
     @CommandDescription("接受指定玩家发来的交易请求")
     fun acceptTrade(receiver: Player, @Argument("player") sender: Player) {
-        val request = findIncomingRequest(receiver, sender)
-
-        if (request == null) {
-            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound))
+        if (TradeAPI.isIgnored(sender.name, receiver.name)) {
+            receiver.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.tradeOtherIgnored))
             return
         }
 
-        RequestManager.getInstance().acceptRequest(request)
+        if (TradeAPI.isIgnored(receiver.name, sender.name)) {
+            receiver.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.tradeSelfIgnored))
+            return
+        }
+
+        if (RequestManager.acceptRequest(receiver.name, sender.name, TradeRequest::class.java)) {
+            return
+        }
+        receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound));
     }
 
     @Command(value = "trade deny <player>")
     @Permission("safetrade.deny")
     @CommandDescription("拒绝指定玩家发来的交易请求")
     fun denyTrade(receiver: Player, @Argument("player") sender: Player) {
-        val request = findIncomingRequest(receiver, sender)
-
-        if (request == null) {
-            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound))
+        if (TradeAPI.isIgnored(sender.name, receiver.name)) {
+            receiver.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.tradeOtherIgnored))
             return
         }
 
-        RequestManager.getInstance().denyRequest(request)
+        if (TradeAPI.isIgnored(receiver.name, sender.name)) {
+            receiver.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.tradeSelfIgnored))
+            return
+        }
+
+        if (RequestManager.denyRequest(receiver.name, sender.name, TradeRequest::class.java)) {
+            return
+        }
+        receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestNotFound));
     }
 
-    private fun findIncomingRequest(receiver: Player, sender: Player): TradeRequest? {
-        if (receiver.name == sender.name) return null
-
-        return findOutgoingRequest(sender, receiver)
-    }
-
-    private fun findOutgoingRequest(sender: Player, receiver: Player): TradeRequest? {
-        return RequestManager.getInstance()
-            .getRequestsBySenderName(sender.name, TradeRequest::class.java)
-            .firstOrNull { it.getReceiver().name == receiver.name }
-    }
 
     @Command(value = "trade ignore <player>")
     @Permission("safetrade.ignore")
     @CommandDescription("切换对某个玩家的屏蔽")
     fun ignorePlayer(sender: Player, @Argument("player") player: Player) {
         if (TradeAPI.updateIgnore(sender.name, player.name)) {
+            RequestManager.clearByName(sender.name, player.name, TradeRequest::class.java)
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.addIgnore.replace("%player%", player.name)))
             return
         }

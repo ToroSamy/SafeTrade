@@ -4,9 +4,11 @@ import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.event.ClickEvent
 import net.kyori.adventure.text.event.HoverEvent
 import net.torosamy.safeTrade.api.TradeAPI
+import net.torosamy.safeTrade.trade.TradeRequest
 import net.torosamy.safeTrade.utils.CommandUtil
 import net.torosamy.safeTrade.utils.ConfigUtil
 import net.torosamy.safeTrade.utils.ListenerUtil
+import net.torosamy.torosamyCore.request.RequestManager
 import net.torosamy.torosamyCore.utils.MessageUtil
 import org.bukkit.Bukkit
 import org.bukkit.entity.Player
@@ -15,12 +17,6 @@ import org.bukkit.plugin.java.JavaPlugin
 class SafeTrade : JavaPlugin() {
     companion object{
         private lateinit var plugin: SafeTrade
-
-        fun getComponent(player: Player, message: String, hoverMessage: String, command: String): Component {
-            return MessageUtil.component(player, message)
-                .hoverEvent(HoverEvent.showText(MessageUtil.component(player, hoverMessage)))
-                .clickEvent(ClickEvent.runCommand(command))
-        }
 
         fun getPlugin(): SafeTrade {
             return plugin
@@ -40,6 +36,7 @@ class SafeTrade : JavaPlugin() {
     }
 
     override fun onDisable() {
+        RequestManager.clear(TradeRequest::class.java)
         TradeAPI.abortAllTrades()
         ConfigUtil.saveConfig()
         TradeAPI.saveFile()
