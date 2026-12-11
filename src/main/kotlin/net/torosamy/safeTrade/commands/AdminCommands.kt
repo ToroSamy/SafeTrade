@@ -15,6 +15,6 @@ class AdminCommands {
     fun reloadConfig(sender: CommandSender) {
         ConfigUtil.reloadConfig()
         TradeAPI.loadFile()
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.reloadMessage))
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.reloadMessage))
     }
 }

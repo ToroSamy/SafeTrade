@@ -2,8 +2,6 @@ package net.torosamy.safeTrade.listener
 
 import net.torosamy.safeTrade.utils.CommandUtil
 import net.torosamy.safeTrade.utils.ConfigUtil
-import net.torosamy.safeTrade.utils.HoverUtil
-import net.torosamy.torosamyCore.utils.MessageUtil
 import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.EventPriority

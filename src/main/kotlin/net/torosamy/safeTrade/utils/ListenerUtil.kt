@@ -5,10 +5,10 @@ import net.torosamy.safeTrade.listener.*
 
 object ListenerUtil {
     fun registerListener() {
-        SafeTrade.plugin.server.pluginManager.registerEvents(InteractEntityListener(), SafeTrade.plugin)
-        SafeTrade.plugin.server.pluginManager.registerEvents(ClickInventoryListener(), SafeTrade.plugin)
-        SafeTrade.plugin.server.pluginManager.registerEvents(CloseInventoryListener(), SafeTrade.plugin)
-        SafeTrade.plugin.server.pluginManager.registerEvents(QuitServerListener(), SafeTrade.plugin)
-        SafeTrade.plugin.server.pluginManager.registerEvents(PickItemListener(), SafeTrade.plugin)
+        SafeTrade.getPlugin().server.pluginManager.registerEvents(InteractEntityListener(), SafeTrade.getPlugin())
+        SafeTrade.getPlugin().server.pluginManager.registerEvents(ClickInventoryListener(), SafeTrade.getPlugin())
+        SafeTrade.getPlugin().server.pluginManager.registerEvents(CloseInventoryListener(), SafeTrade.getPlugin())
+        SafeTrade.getPlugin().server.pluginManager.registerEvents(QuitServerListener(), SafeTrade.getPlugin())
+        SafeTrade.getPlugin().server.pluginManager.registerEvents(PickItemListener(), SafeTrade.getPlugin())
     }
 }

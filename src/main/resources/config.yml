@@ -4,3 +4,24 @@ cancel-second: 60
 sneak-mode: true
 #双方同意 取消的时长 秒
 continue-second: 5
+
+
+frame-item:
+  material: GRAY_STAINED_GLASS_PANE
+  display: "&e装饰线"
+
+complete-preparation-item:
+  material: RED_STAINED_GLASS_PANE
+  display: "&c点击准备就绪"
+
+cancel-preparation-item:
+  material: LIME_STAINED_GLASS_PANE
+  display: "&c点击取消就绪"
+
+trade-status-wait:
+  material: YELLOW_STAINED_GLASS_PANE
+  display: "&e等待双方准备就绪"
+
+trade-status-countdown:
+  material: YELLOW_STAINED_GLASS_PANE
+  display: "&e完成倒计时 %duration% 秒"

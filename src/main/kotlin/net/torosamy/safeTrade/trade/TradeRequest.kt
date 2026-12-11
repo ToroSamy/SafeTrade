@@ -1,7 +1,7 @@
 package net.torosamy.safeTrade.trade
 
+import net.torosamy.safeTrade.SafeTrade
 import net.torosamy.safeTrade.utils.ConfigUtil
-import net.torosamy.safeTrade.utils.HoverUtil
 import net.torosamy.torosamyCore.request.BaseRequest
 import net.torosamy.torosamyCore.utils.MessageUtil
 import org.bukkit.entity.Player
@@ -13,24 +13,26 @@ class TradeRequest(sender: Player, receiver: Player) :
        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tradeRequestRepeat))
     }
 
+
+
     override fun onSend() {
-        sender.sendMessage(MessageUtil.component(receiver, HoverUtil.replaceExpired(ConfigUtil.langConfig.tradeRequestSenderMessage)));
-        sender.sendMessage(HoverUtil.getComponent(
-                MessageUtil.format(receiver, ConfigUtil.langConfig.tradeRequestSenderCancelMessage),
-                MessageUtil.format(receiver, ConfigUtil.langConfig.tradeRequestSenderCancelHover),
-                MessageUtil.format(receiver, ConfigUtil.langConfig.tradeRequestSenderCancelCommand)
+        sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.tradeRequestSenderMessage.replace("%expired%", ConfigUtil.mainConfig.cancelSecond.toString())));
+        sender.sendMessage(SafeTrade.getComponent(receiver,
+                ConfigUtil.langConfig.tradeRequestSenderCancelMessage,
+                ConfigUtil.langConfig.tradeRequestSenderCancelHover,
+                ConfigUtil.langConfig.tradeRequestSenderCancelCommand
         ));
 
-        receiver.sendMessage(MessageUtil.format(sender, HoverUtil.replaceExpired(ConfigUtil.langConfig.tradeRequestReceiverMessage)));
-        receiver.sendMessage(HoverUtil.getComponent(
-                MessageUtil.format(sender, ConfigUtil.langConfig.tradeRequestReceiverAcceptMessage),
-                MessageUtil.format(sender, ConfigUtil.langConfig.tradeRequestReceiverAcceptHover),
-                MessageUtil.format(sender, ConfigUtil.langConfig.tradeRequestReceiverAcceptCommand)
+        receiver.sendMessage(MessageUtil.component(sender, ConfigUtil.langConfig.tradeRequestReceiverMessage.replace("%expired%", ConfigUtil.mainConfig.cancelSecond.toString())));
+        receiver.sendMessage(SafeTrade.getComponent(sender,
+            ConfigUtil.langConfig.tradeRequestReceiverAcceptMessage,
+                ConfigUtil.langConfig.tradeRequestReceiverAcceptHover,
+                ConfigUtil.langConfig.tradeRequestReceiverAcceptCommand
         ));
-        receiver.sendMessage(HoverUtil.getComponent(
-                MessageUtil.format(sender, ConfigUtil.langConfig.tradeRequestReceiverDenyMessage),
-                MessageUtil.format(sender, ConfigUtil.langConfig.tradeRequestReceiverDenyHover),
-                MessageUtil.format(sender, ConfigUtil.langConfig.tradeRequestReceiverDenyCommand)
+        receiver.sendMessage(SafeTrade.getComponent(sender,
+                ConfigUtil.langConfig.tradeRequestReceiverDenyMessage,
+                ConfigUtil.langConfig.tradeRequestReceiverDenyHover,
+                ConfigUtil.langConfig.tradeRequestReceiverDenyCommand
         ));
     }
 
@@ -69,5 +71,13 @@ class TradeRequest(sender: Player, receiver: Player) :
     override fun onDeny() {
         sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.denySuccessSender))
         receiver.sendMessage(MessageUtil.component(sender,ConfigUtil.langConfig.denySuccessReceiver))
+    }
+
+    override fun onSendFailedByRepeat() {
+        return
+    }
+
+    override fun onSendFailedByReceiverSent() {
+        return
     }
 }

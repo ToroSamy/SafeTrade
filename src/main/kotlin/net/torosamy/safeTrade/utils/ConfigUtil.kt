@@ -9,13 +9,13 @@ import net.torosamy.torosamyCore.config.ConfigFile
 object ConfigUtil {
     private val configs: ArrayList<Config> = ArrayList()
 
-    public var mainConfig: MainConfig = MainConfig()
-    public var langConfig: LangConfig = LangConfig()
+    var mainConfig: MainConfig = MainConfig()
+    var langConfig: LangConfig = LangConfig()
 
     fun initConfig() {
         configs.clear()
-        configs.add(Config(mainConfig, ConfigFile(SafeTrade.plugin,"config.yml")))
-        configs.add(Config(langConfig, ConfigFile(SafeTrade.plugin,"lang.yml")))
+        configs.add(Config(mainConfig, ConfigFile(SafeTrade.getPlugin(),"config.yml")))
+        configs.add(Config(langConfig, ConfigFile(SafeTrade.getPlugin(),"lang.yml")))
     }
 
     fun reloadConfig() {

@@ -92,10 +92,6 @@ remove-ignore: "&b[服务器娘]&a您解除了对玩家 &e{player} &a的屏蔽"
 add-ignore: "&b[服务器娘]&a您屏蔽了玩家的 &e{player} &a的交易"
 ```
 
-## Contact Author
-
-- qq: 1364596766
-- website: https://www.torosamy.net
 
 ## License
 

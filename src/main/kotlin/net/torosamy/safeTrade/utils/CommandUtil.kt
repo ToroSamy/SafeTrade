@@ -6,10 +6,10 @@ import net.torosamy.safeTrade.commands.PlayerCommands
 import net.torosamy.torosamyCore.commands.CommandManager
 
 object CommandUtil {
-    private val commanderManager: CommandManager = CommandManager(SafeTrade.plugin)
+    private val commanderManager: CommandManager = CommandManager(SafeTrade.getPlugin())
 
-    public val ADMIN_COMMANDS: AdminCommands = AdminCommands();
-    public val PLAYER_COMMANDS: PlayerCommands = PlayerCommands();
+    val ADMIN_COMMANDS: AdminCommands = AdminCommands();
+    val PLAYER_COMMANDS: PlayerCommands = PlayerCommands();
 
     fun registerCommand() {
         commanderManager.annotationParser.parse(ADMIN_COMMANDS)

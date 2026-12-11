@@ -1,7 +1,8 @@
 package net.torosamy.safeTrade.listener
 
+import net.torosamy.safeTrade.api.TradeAPI
 import net.torosamy.safeTrade.trade.Trade
-import net.torosamy.safeTrade.trade.TradeMenuHolder
+import org.bukkit.entity.Player
 import org.bukkit.event.EventHandler
 import org.bukkit.event.Listener
 import org.bukkit.event.inventory.InventoryCloseEvent
@@ -9,16 +10,19 @@ import org.bukkit.event.inventory.InventoryCloseEvent
 class CloseInventoryListener : Listener {
     @EventHandler
     fun closeInventory(event: InventoryCloseEvent) {
-        val player = event.player
+        val player = event.player as? Player ?: return
 
-        if (!TradeMenuHolder.isTradeInventory(event.inventory)) return
+        val holder = event.inventory.holder ?: return
 
-        val trade = Trade.getTrade(player.name) ?: return
+        val trade: Trade = holder as? Trade ?: return
 
-        Trade.removeTrade(player.name)
-        
-        trade.giveBackItem()
-        trade.openKit()
-        
+        if (!trade.isComplete()) {
+            trade.complete()
+            trade.giveBackItem()
+            trade.openKit()
+            return
+        }
+
+        TradeAPI.removeTrade(player)
     }
 }
