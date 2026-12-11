@@ -11,10 +11,11 @@ import org.bukkit.Sound
 import org.bukkit.entity.Player
 import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder
+import org.bukkit.inventory.ItemStack
 import org.bukkit.scheduler.BukkitRunnable
 import java.util.*
 
-class Trade: BukkitRunnable, InventoryHolder {
+class Trade(private val sender: Player, private val receiver: Player) : BukkitRunnable(), InventoryHolder {
     companion object {
         private val senderClickSlots: IntArray = intArrayOf(10, 19, 28, 37, 11, 20, 29, 38, 12, 21, 30, 39)
         private val receiverClickSlots: IntArray = intArrayOf(14, 23, 32, 41, 15, 24, 33, 42, 16, 25, 34, 43)
@@ -22,33 +23,23 @@ class Trade: BukkitRunnable, InventoryHolder {
         private const val statusSlot = 49
         private const val senderConfirmSlot = 48
         private const val receiverConfirmSlot = 50
+        private const val DEFAULT_CONTINUE_SECOND = 5
     }
 
     private val inventory: Inventory
 
-    private var remainSecond = ConfigUtil.mainConfig.continueSecond
+    private val tradeID: String = UUID.randomUUID().toString()
 
-    private val sender: Player
-
-    private val receiver: Player
-
-    private val tradeID: String
-
-    private var isComplete: Boolean = false
+    private var remainSecond: Int = ConfigUtil.mainConfig.continueSecond ?: DEFAULT_CONTINUE_SECOND
 
     private var isSenderConfirm = false
 
     private var isReceiverConfirm = false
 
-    private val giveToSenderKit = TradeTakeContainer().inventory
+    private var finished = false
 
-    private val giveToReceiverKit = TradeTakeContainer().inventory
-
-    constructor(sender: Player, receiver: Player) {
-        this.sender = sender
-        this.receiver = receiver
+    init {
         this.inventory = Bukkit.createInventory(this, 54, MessageUtil.component(ConfigUtil.langConfig.tradeMenuTitle))
-        this.tradeID = UUID.randomUUID().toString()
 
         frameSlots.forEach { this.inventory.setItem(it, ConfigUtil.mainConfig.frameItem) }
         this.inventory.setItem(senderConfirmSlot, ConfigUtil.mainConfig.completePreparationItem)
@@ -56,40 +47,47 @@ class Trade: BukkitRunnable, InventoryHolder {
         this.inventory.setItem(statusSlot, ConfigUtil.mainConfig.tradeStatusWait)
     }
 
-    fun senderToggleConfirm(player: Player, slot: Int): Boolean {
-        if (player.name != sender.name) {
-            return false
-        }
-        if (slot != senderConfirmSlot) {
-            return false
-        }
-
-        this.isSenderConfirm = !this.isSenderConfirm
-        if (this.isSenderConfirm) {
-            this.inventory.setItem(senderConfirmSlot, ConfigUtil.mainConfig.cancelPreparationItem)
-            return true
-        }
-
-        this.inventory.setItem(senderConfirmSlot, ConfigUtil.mainConfig.completePreparationItem)
-        return true
+    fun openMenu() {
+        if (finished) return
+        if (sender.isOnline) sender.openInventory(inventory)
+        if (receiver.isOnline) receiver.openInventory(inventory)
     }
 
-    fun receiverToggleConfirm(player: Player, slot: Int): Boolean {
-        if (player.name != receiver.name) {
-            return false
-        }
-        if (slot != receiverConfirmSlot) {
-            return false
+    fun isConfirmSlot(player: Player, slot: Int): Boolean {
+        return (player.name == sender.name && slot == senderConfirmSlot) ||
+                (player.name == receiver.name && slot == receiverConfirmSlot)
+    }
+
+    fun toggleConfirm(player: Player) {
+        if (finished) return
+
+        when (player.name) {
+            sender.name -> isSenderConfirm = !isSenderConfirm
+            receiver.name -> isReceiverConfirm = !isReceiverConfirm
+            else -> return
         }
 
-        this.isReceiverConfirm = !this.isReceiverConfirm
-        if (this.isReceiverConfirm) {
-            this.inventory.setItem(receiverConfirmSlot, ConfigUtil.mainConfig.cancelPreparationItem)
-            return true
+        updateConfirmItem(player)
+        resetCountdown()
+    }
+
+    fun resetConfirm(player: Player) {
+        val confirmed = when (player.name) {
+            sender.name -> isSenderConfirm
+            receiver.name -> isReceiverConfirm
+            else -> return
         }
 
-        this.inventory.setItem(receiverConfirmSlot, ConfigUtil.mainConfig.completePreparationItem)
-        return true
+        if (!confirmed) return
+
+        if (player.name == sender.name) {
+            isSenderConfirm = false
+        } else {
+            isReceiverConfirm = false
+        }
+
+        updateConfirmItem(player)
+        resetCountdown()
     }
 
     fun canClick(player: Player, slot: Int): Boolean {
@@ -104,13 +102,32 @@ class Trade: BukkitRunnable, InventoryHolder {
         return false
     }
 
-    private fun updateStatueItem() {
-        if (!this.isSenderConfirm || !this.isReceiverConfirm) {
+    private fun updateConfirmItem(player: Player) {
+        if (player.name == sender.name) {
+            this.inventory.setItem(senderConfirmSlot,
+                    if (isSenderConfirm) ConfigUtil.mainConfig.cancelPreparationItem else ConfigUtil.mainConfig.completePreparationItem)
+            return
+        }
+
+        if (player.name == receiver.name) {
+            this.inventory.setItem(receiverConfirmSlot,
+                    if (isReceiverConfirm) ConfigUtil.mainConfig.cancelPreparationItem else ConfigUtil.mainConfig.completePreparationItem)
+        }
+    }
+
+    private fun resetCountdown() {
+        remainSecond = ConfigUtil.mainConfig.continueSecond ?: DEFAULT_CONTINUE_SECOND
+        updateStatusItem()
+    }
+
+    private fun updateStatusItem() {
+        if (!isSenderConfirm || !isReceiverConfirm) {
             this.inventory.setItem(statusSlot, ConfigUtil.mainConfig.tradeStatusWait)
             return
         }
 
-        val clone = ConfigUtil.mainConfig.tradeStatusCountdown.clone()
+        val baseItem = ConfigUtil.mainConfig.tradeStatusCountdown ?: return
+        val clone = baseItem.clone()
 
         val displayName = TorosamyCoreAPI.getDisplayName(clone)
             .replace("%duration%", remainSecond.toString())
@@ -119,55 +136,120 @@ class Trade: BukkitRunnable, InventoryHolder {
         this.inventory.setItem(statusSlot, clone)
     }
 
-    fun giveBackItem() {
-        for (slot in receiverClickSlots) {
-            val item = inventory.getItem(slot) ?: continue
-            if (item.type == Material.AIR) continue
-            this.giveToReceiverKit.addItem(item)
+    private fun playTickSound(player: Player) {
+        if (player.isOnline) {
+            player.playSound(player.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f)
         }
-
-        for (slot in senderClickSlots) {
-            val item = inventory.getItem(slot) ?: continue
-            if (item.type == Material.AIR) continue
-            this.giveToSenderKit.addItem(item)
-        }
-    }
-
-    fun exchangeItem() {
-        for (slot in receiverClickSlots) {
-            val item = inventory.getItem(slot) ?: continue
-            if (item.type == Material.AIR) continue
-            this.giveToSenderKit.addItem(item)
-        }
-
-        for (slot in senderClickSlots) {
-            val item = inventory.getItem(slot) ?: continue
-            if (item.type == Material.AIR) continue
-            this.giveToReceiverKit.addItem(item)
-        }
-    }
-
-    fun openKit() {
-        this.sender.openInventory(this.giveToSenderKit)
-        this.receiver.openInventory(this.giveToReceiverKit)
     }
 
     override fun run() {
-        updateStatueItem()
-
-        if(this.remainSecond > 0) {
-            sender.playSound(sender.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f)
-            receiver.playSound(receiver.location, Sound.BLOCK_NOTE_BLOCK_PLING, 1f, 1f)
-            remainSecond--
+        if (finished) {
+            cancel()
             return
         }
 
-        isComplete = true
-        TradeAPI.removeTrade(tradeID)
-        this.cancel()
+        if (!isSenderConfirm || !isReceiverConfirm) {
+            resetCountdown()
+            return
+        }
 
-        exchangeItem()
-        openKit()
+        if (remainSecond <= 0) {
+            finishTrade()
+            return
+        }
+
+        updateStatusItem()
+        playTickSound(sender)
+        playTickSound(receiver)
+        remainSecond--
+    }
+
+    private fun finishTrade() {
+        if (finished) return
+
+        if (hasCursorItem(sender) || hasCursorItem(receiver)) {
+            abort()
+            return
+        }
+
+        finished = true
+        cancel()
+        TradeAPI.removeTrade(tradeID)
+
+        val senderOffer = drainSlots(senderClickSlots)
+        val receiverOffer = drainSlots(receiverClickSlots)
+
+        closeTradeView()
+        deliverItems(sender, receiverOffer)
+        deliverItems(receiver, senderOffer)
+    }
+
+    fun abort() {
+        if (finished) return
+
+        finished = true
+        cancel()
+        TradeAPI.removeTrade(tradeID)
+
+        val senderOffer = drainSlots(senderClickSlots)
+        val receiverOffer = drainSlots(receiverClickSlots)
+
+        closeTradeView()
+        deliverItems(sender, senderOffer)
+        deliverItems(receiver, receiverOffer)
+    }
+
+    private fun drainSlots(slots: IntArray): List<ItemStack> {
+        val items = ArrayList<ItemStack>()
+
+        for (slot in slots) {
+            val item = inventory.getItem(slot) ?: continue
+            inventory.setItem(slot, null)
+
+            if (item.type == Material.AIR || item.amount <= 0) continue
+
+            items.add(item.clone())
+        }
+
+        return items
+    }
+
+    private fun closeTradeView() {
+        closeTradeView(sender)
+        closeTradeView(receiver)
+    }
+
+    private fun closeTradeView(player: Player) {
+        if (!player.isOnline) return
+        if (player.openInventory.topInventory.holder !== this) return
+        player.closeInventory()
+    }
+
+    private fun hasCursorItem(player: Player): Boolean {
+        if (!player.isOnline) return false
+
+        val cursor: ItemStack? = player.openInventory.cursor
+        if (cursor == null) return false
+
+        return cursor.type != Material.AIR && cursor.amount > 0
+    }
+
+    private fun deliverItems(player: Player, items: List<ItemStack>) {
+        if (items.isEmpty()) return
+
+        if (player.isOnline) {
+            val leftovers = player.inventory.addItem(*items.toTypedArray())
+            leftovers.values.forEach { player.world.dropItemNaturally(player.location, it) }
+            return
+        }
+
+        val world = player.location.world
+        if (world == null) {
+            Bukkit.getLogger().warning("SafeTrade: cannot return items to ${player.name}, world is not loaded")
+            return
+        }
+
+        items.forEach { world.dropItemNaturally(player.location, it) }
     }
 
     override fun getInventory(): Inventory {
@@ -178,11 +260,7 @@ class Trade: BukkitRunnable, InventoryHolder {
         return this.sender.name == username || this.receiver.name == username
     }
 
-    fun isComplete(): Boolean = isComplete
-
-    fun complete() {
-        this.isComplete = true
-    }
+    fun isFinished(): Boolean = finished
 
     fun getTradeID(): String = tradeID
 }

@@ -20,22 +20,21 @@ class PlayerCommands {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError))
             return
         }
-        
+
         if (TradeAPI.isIgnored(sender.name, receiver.name) || TradeAPI.isIgnored(receiver.name, sender.name)) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.denyByIgnore.replace("%player%", receiver.name)))
             return
         }
 
         RequestManager.getInstance().sendRequest(TradeRequest(sender, receiver), TradeRequest::class.java)
-
     }
 
-    @Command(value = "trade cancel <player>")
+    @Command(value = "trade cancel")
     @Permission("safetrade.cancel")
     @CommandDescription("取消交易请求")
-    fun cancelTrade(sender: Player, @Argument("player") receiver: Player) {
+    fun cancelTrade(sender: Player) {
         val instance = RequestManager.getInstance()
-        
+
         val request: TradeRequest? = instance.getRequestBySenderName(sender.name, TradeRequest::class.java)
 
         if (request == null) {
@@ -46,10 +45,10 @@ class PlayerCommands {
         instance.cancelRequest(request)
     }
 
-    @Command(value = "trade accept <player>")
+    @Command(value = "trade accept")
     @Permission("safetrade.accept")
     @CommandDescription("接受交易请求")
-    fun acceptTrade(receiver: Player, @Argument("player") sender: Player) {
+    fun acceptTrade(receiver: Player) {
         val instance = RequestManager.getInstance()
 
         val request: TradeRequest? = instance.getRequestByReceiverName(receiver.name, TradeRequest::class.java)
@@ -62,11 +61,10 @@ class PlayerCommands {
         instance.acceptRequest(request)
     }
 
-
-    @Command(value = "trade deny <player>")
+    @Command(value = "trade deny")
     @Permission("safetrade.deny")
     @CommandDescription("拒绝交易请求")
-    fun denyTrade(receiver: Player, @Argument("player") sender: Player) {
+    fun denyTrade(receiver: Player) {
         val instance = RequestManager.getInstance()
 
         val request: TradeRequest? = instance.getRequestByReceiverName(receiver.name, TradeRequest::class.java)
@@ -79,7 +77,6 @@ class PlayerCommands {
         instance.denyRequest(request)
     }
 
-
     @Command(value = "trade ignore <player>")
     @Permission("safetrade.ignore")
     @CommandDescription("切换对某个玩家的屏蔽")
@@ -88,8 +85,7 @@ class PlayerCommands {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.addIgnore.replace("%player%", player.name)))
             return
         }
-        
+
         sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.removeIgnore.replace("%player%", player.name)))
-        return
     }
 }

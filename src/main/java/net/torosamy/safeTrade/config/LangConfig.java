@@ -27,7 +27,6 @@ public class LangConfig implements IConfigManage {
     public String tradeRequestReceiverExpired;
     
     public String denyByIgnore;
-    public String kitTitle;
 
     public String redButtonHover;
     public String greenButtonHover;

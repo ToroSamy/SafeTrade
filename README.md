@@ -1,97 +1,76 @@
 ## Dependency
-- TorosamyCore
+- [TorosamyCore](https://github.com/ToroSamy/TorosamyCore)
+
 ## Function
-- Quickly initiate requests through stealth and right-click
-- Quickly process requests by clicking on the chat bar
-- Block other people's transaction requests separately to prevent harassment
-- Monitor the content of transactions through logs
-## FuturePlans
-- Add economic system
+- Quickly initiate a trade request by sneaking and right-clicking a player
+- Accept, deny or cancel requests directly from clickable chat messages
+- Ignore another player's trade requests to prevent harassment
+- Both sides must confirm before the countdown finishes and items are exchanged
+
 ## Usage
-1. download [TorosamyCore](https://github.com/ToroSamy/TorosamyCore)  as a dependency plugin
-2. put the **dependencies** and this plugin into your plugins folder and start your server
-3. Modify the default configuration file generated and restart your server
-4. Determine whether to hold down the stealth key based on your configuration file and right-click
+1. Download [TorosamyCore](https://github.com/ToroSamy/TorosamyCore) as a dependency plugin.
+2. Put both plugins into your server's `plugins` folder and start the server.
+3. Modify the generated configuration file and restart the server if needed.
+4. Depending on `sneak-mode`, sneak and right-click a player to send a trade request.
+
 ## Permission
-- - **Usage:** /trade reload
-  - **Description:** reload this plugin
-  - **Permission:** safetrade.reload
-  <br>
-- - **Usage:** /trade show
-  - **Description:** Output all logs in memory
-  - **Permission:** safetrade.show
-  <br>
-- - **Usage:** /trade send player-name
-  - **Description:** Send the request to a player
-  - **Permission:** safetrade.send
-  <br>
-- - **Usage:** /trade cancel
-  - **Description:** Cancel the request
-  - **Permission:** safetrade.cancel
-  <br>
-- - **Usage:** /trade accept
-  - **Description:** Accept the request
-  - **Permission:** safetrade.accept
-  <br>
-- - **Usage:** /trade deny
-  - **Description:** Dent the request
-  - **Permission:** safetrade.deny
-  <br>
-- - **Usage:** /trade ignore player-name
-  - **Description:** Ignore a player's request
-  - **Permission:** safetrade.ignore
+- **Usage:** `/trade reload`
+  - **Description:** Reload this plugin
+  - **Permission:** `safetrade.reload`
+- **Usage:** `/trade send <player>`
+  - **Description:** Send a trade request to a player
+  - **Permission:** `safetrade.send`
+- **Usage:** `/trade cancel`
+  - **Description:** Cancel your pending trade request
+  - **Permission:** `safetrade.cancel`
+- **Usage:** `/trade accept`
+  - **Description:** Accept a trade request sent to you
+  - **Permission:** `safetrade.accept`
+- **Usage:** `/trade deny`
+  - **Description:** Deny a trade request sent to you
+  - **Permission:** `safetrade.deny`
+- **Usage:** `/trade ignore <player>`
+  - **Description:** Toggle ignoring a player's trade requests
+  - **Permission:** `safetrade.ignore`
+
 ## Config
 
 ### config.yml
 ```yml
-#自动取消未被同意的请求时间 秒
+# Seconds before an unaccepted request expires
 cancel-second: 60
-#是否要求前行
+# Require the player to sneak before right-clicking
 sneak-mode: true
-#双方同意 取消的时长 秒
+# Countdown in seconds after both sides confirm
 continue-second: 5
-#记录日志
-start-logs:
-  enabled: true
-  #是否在控制台输出每次交易的内容
-  console-enabled: true
+
+frame-item:
+  material: GRAY_STAINED_GLASS_PANE
+  display: "&e装饰线"
+
+complete-preparation-item:
+  material: RED_STAINED_GLASS_PANE
+  display: "&c点击准备就绪"
+
+cancel-preparation-item:
+  material: LIME_STAINED_GLASS_PANE
+  display: "&c点击取消就绪"
+
+trade-status-wait:
+  material: YELLOW_STAINED_GLASS_PANE
+  display: "&e等待双方准备就绪"
+
+trade-status-countdown:
+  material: YELLOW_STAINED_GLASS_PANE
+  display: "&e完成倒计时 %duration% 秒"
 ```
 
 ### lang.yml
-```yml
-no-find-trade: "&b[服务器娘]&c尚未查找到与此相关的交易"
-trade-success: "&b[服务器娘]&a交易成功!"
-trade-inventory-title: "安全交易"
-reload-message: "&b[服务器娘]&a插件 &eSafeTrade &a重载成功喵~"
-red-button-hover: "&c点击以结束准备"
-green-button-hover: "&a点击以中断交易"
-gray-frame-item-hover: "&e装饰线"
-yellow-not-confirm: "&e等待双方结束准备"
-yellow-confirm-duration: "&e完成倒计时 {duration} 秒"
-send-fail-self: "&b[服务器娘]&c发起失败 &e%sender_name% &c还有一个尚未处理的交易请求"
-send-fail-ignore: "&b[服务器娘]&c发起失败 &e{player} &c已屏蔽您的交易"
-send-fail-other: "&b[服务器娘]&c发起失败 &e%receiver_name% &c还有一个尚未处理的交易请求"
-send-success-self: "&b[服务器娘]&a成功向 &e%receiver_name% &a发起了交易请求 点击这条消息以取消"
-hover-cancel: "&a点击这条消息以取消"
-send-success-other: "&b[服务器娘]&a玩家 &e%sender_name% &a向您发起了交易请求 交易将于 &e%s% &a秒后取消"
-give-to-sender-title: "请及时拿走物品"
-give-to-receiver-title: "请及时拿走物品"
-text-accept: "&a点击这条消息以接受"
-hover-accept: "&a点击这条消息以接受"
-text-deny: "&c点击这条消息以拒绝"
-hover-deny: "&c点击这条消息以拒绝"
-cancel-success: "&b[服务器娘]&a成功取消与玩家 &e%receiver_name% &a的交易请求"
-cancel-fail: "&b[服务器娘]&c取消失败 未找到与玩家 &e%sender_name% &c相关的交易"
-accept-fail: "&b[服务器娘]&c接受失败 未找到与玩家 &e%receiver_name% &c相关的交易"
-accept-success-receiver: "&b[服务器娘]&a您接受了玩家 &e%sender_name% &a的交易请求"
-accept-success-sender: "&b[服务器娘]&a玩家 &e%receiver_name% &a接受了您的交易请求"
-deny-fail: "&b[服务器娘]&c拒绝失败 未找到与玩家 &e%receiver_name% &c相关的交易"
-deny-success-sender: "&b[服务器娘]&c玩家 &e%receiver_name% &c拒绝了您的交易请求"
-deny-success-receiver: "&b[服务器娘]&c您拒绝了玩家 &e%sender_name% &c的交易请求"
-remove-ignore: "&b[服务器娘]&a您解除了对玩家 &e{player} &a的屏蔽"
-add-ignore: "&b[服务器娘]&a您屏蔽了玩家的 &e{player} &a的交易"
-```
+`lang.yml` contains all player-facing messages and clickable chat actions. `%player%`, `%player_name%`, `%receiver_name%`, `%sender_name%`, `%expired%` and `%duration%` are replaced by the plugin.
 
+## Notes
+- Offered items belong to their owner until the exchange happens. Closing the trade, quitting the server or disabling the plugin cancels the trade and returns every item to its owner.
+- If a player's inventory is full when items are returned or exchanged, the remaining items are dropped at that player's location.
 
 ## License
 

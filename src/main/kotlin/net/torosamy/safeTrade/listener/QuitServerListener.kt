@@ -8,6 +8,8 @@ import org.bukkit.event.player.PlayerQuitEvent
 class QuitServerListener : Listener {
     @EventHandler
     fun playerOnQuit(event: PlayerQuitEvent) {
-        TradeAPI.removeTrade(event.player)
+        val trade = TradeAPI.getTrade(event.player) ?: return
+
+        trade.abort()
     }
 }

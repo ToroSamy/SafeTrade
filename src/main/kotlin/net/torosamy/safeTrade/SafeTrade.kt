@@ -40,6 +40,7 @@ class SafeTrade : JavaPlugin() {
     }
 
     override fun onDisable() {
+        TradeAPI.abortAllTrades()
         ConfigUtil.saveConfig()
         TradeAPI.saveFile()
 

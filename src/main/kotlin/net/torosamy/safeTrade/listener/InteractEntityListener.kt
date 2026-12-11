@@ -16,13 +16,13 @@ class InteractEntityListener : Listener {
 
         if (!sender.hasPermission("safetrade.send")) return
 
-        if (!(ConfigUtil.mainConfig.sneakMode && sender.isSneaking)) return
+        if (event.hand != EquipmentSlot.HAND) return
 
-        if (event.hand == EquipmentSlot.HAND) return
+        if ((ConfigUtil.mainConfig.sneakMode ?: false) && !sender.isSneaking) return
 
-        if (event.rightClicked !is Player) return
+        val receiver = event.rightClicked as? Player ?: return
 
-        val receiver = event.rightClicked as Player
+        if (sender.uniqueId == receiver.uniqueId) return
 
         CommandUtil.PLAYER_COMMANDS.sendTrade(sender, receiver)
     }

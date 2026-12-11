@@ -23,7 +23,6 @@ trade-request-receiver-expired: "&b[服务器娘]&a玩家 &e %player_name% &a向
 
 deny-by-ignore: "&b[服务器娘]&c该操作因与玩家 &e%player%&c 之间存在屏蔽被拒绝"
 
-kit-title: "请及时拿走物品"
 trade-menu-title: "安全交易"
 
 is-trading: "&b[服务器娘]&c交易因某方正处于另一场交易中而被拒绝"
