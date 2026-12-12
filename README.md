@@ -14,9 +14,9 @@ SafeTrade 是一个面向 Paper / Spigot 服务端的安全交易插件。双方
 
 ## 环境要求
 
-- 与 TorosamyCore 3.3.0 匹配的 Paper / Spigot 服务端
+- 与 TorosamyCore 3.5.0 匹配的 Paper / Spigot 服务端
 - Java 25
-- [TorosamyCore 3.3.0](https://github.com/ToroSamy/TorosamyCore)
+- [TorosamyCore 3.5.0](https://github.com/ToroSamy/TorosamyCore)
 - 可选：PlaceholderAPI（用于在消息中解析 PAPI 占位符）
 
 ## 安装
