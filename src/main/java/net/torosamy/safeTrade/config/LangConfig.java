@@ -37,6 +37,5 @@ public class LangConfig implements IConfigManage {
 
     public String tradeMenuTitle;
     public String isTrading;
-    public String selfError;
     public String reloadMessage;
 }

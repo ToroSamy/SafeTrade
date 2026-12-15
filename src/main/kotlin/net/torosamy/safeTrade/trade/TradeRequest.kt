@@ -41,7 +41,7 @@ class TradeRequest(sender: Player, receiver: Player) :
     }
 
     override fun onSendSelf() {
-        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
+        sender.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()));
     }
 
     override fun onAccept() {
